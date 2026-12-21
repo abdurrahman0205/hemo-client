@@ -27,7 +27,7 @@ const Navbar = () => {
             Donation Requests
           </Link>
           <Link
-            href="/search"
+            href="/search-donors"
             className="text-sm font-medium text-foreground/80 transition hover:text-hemo dark:hover:text-rose-400"
           >
             Search Donors
