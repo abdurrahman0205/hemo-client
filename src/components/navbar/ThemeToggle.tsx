@@ -1,20 +1,64 @@
-"use client";
-
-import { Moon, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
-
+'use client'
+import React, { useEffect, useState } from 'react';
+import { Button } from '../ui/button';
+import { Moon, Sun } from 'lucide-react';
+import { useTheme } from 'next-themes';
+import { cn } from '@/lib/utils'
 const ThemeToggle = () => {
-  // পরে এখানে useTheme() দিয়ে setTheme("dark" / "light") যুক্ত করবেন
+
+  // const themeIcon = () => {
+
+  // }
+  const [mounted, setMounted] = useState(false)
+  const { theme, systemTheme, setTheme } = useTheme()
+
+
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  if (!mounted) {
+    return null
+    // return theme === 'dark'? <><Sun /></>:<><Moon /></>
+  }
+
+
+  console.log(theme, 'this is theme');
+  console.log(systemTheme);
+  // const handleTheme = () => {
+  //   setTheme('light')
+  // }
+
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label="Toggle theme"
-      className="h-9 w-9"
-    >
-      <Sun className="h-4 w-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-      <Moon className="absolute h-4 w-4 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-    </Button>
+    <div>
+      <Button
+        onClick={() => {
+
+          if (theme === 'system') {
+            if (systemTheme === 'dark') {
+              setTheme('light')
+            } else if (systemTheme === 'light') {
+              setTheme('dark')
+            }
+          } else {
+            if (theme === 'dark') {
+              setTheme('light')
+            } else if (theme === 'light') {
+              setTheme('dark')
+            }
+          }
+
+        }}
+        variant={'noDesign'}
+        className={cn("rounded-full p-1", "hover:bg-theme-toggle-btn")}
+      >
+        {theme === 'system' && systemTheme === 'dark' ? <><Sun /></> : theme === 'system' && systemTheme === 'light' ? <><Moon /></> : theme === 'dark' ? <><Sun className='size-5.5' /></> : <><Moon className='size-5.5' /></>}
+      </Button>
+      {/* <Button
+        onClick={() => setTheme('light')}
+        className=''><Moon className='bg-none text-lg' /></Button> */}
+    </div>
   );
 };
 
