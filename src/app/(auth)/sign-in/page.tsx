@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, Mail, Lock } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, Globe } from "lucide-react";
 import HemoLogo from "@/components/shared/HemoLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +33,11 @@ const SignInPage = () => {
     setLoading(false);
   };
 
+  const handleGoogleSignIn = async () => {
+    // Wire up Better Auth signIn.social({ provider: "google" }) here
+    console.log("Google sign in clicked");
+  };
+
   return (
     <section className="AuthfullScreen flex min-h-screen w-full items-center justify-center bg-background px-4 py-12">
       <div className="mx-auto w-full max-w-md">
@@ -40,10 +45,10 @@ const SignInPage = () => {
           <HemoLogo />
         </div>
 
-        <Card className="overflow-hidden border-border bg-card shadow-lg">
+        <Card className="overflow-hidden border-border bg-card pt-0 shadow-lg">
           <div className="bg-hemo-gradient h-1.5 w-full" />
 
-          <CardHeader className="space-y-1.5 pb-4 text-center">
+          <CardHeader className="space-y-1.5 pb-4 pt-6 text-center">
             <CardTitle className="text-2xl font-bold tracking-tight text-foreground">
               Welcome back
             </CardTitle>
@@ -52,7 +57,7 @@ const SignInPage = () => {
             </CardDescription>
           </CardHeader>
 
-          <CardContent>
+          <CardContent className="space-y-4">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
@@ -104,6 +109,24 @@ const SignInPage = () => {
                 {loading ? "Signing in..." : "Sign In"}
               </Button>
             </form>
+
+            <div className="relative flex items-center py-1">
+              <div className="flex-grow border-t border-border" />
+              <span className="mx-3 shrink-0 text-xs text-muted-foreground">
+                OR
+              </span>
+              <div className="flex-grow border-t border-border" />
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleGoogleSignIn}
+              className="w-full gap-2 font-medium"
+            >
+              <Globe className="h-4 w-4 text-hemo dark:text-rose-400" />
+              Continue with Google
+            </Button>
           </CardContent>
 
           <Separator />

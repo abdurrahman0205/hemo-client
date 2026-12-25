@@ -12,13 +12,13 @@ const ProfileMenu = () => {
   return (
     <div className="flex items-center gap-2">
       <Link
-        href="/login"
+        href="/sign-in"
         className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
       >
         Sign In
       </Link>
       <Link
-        href="/register"
+        href="/sign-up"
         className={cn(
           buttonVariants({ size: "sm" }),
           "bg-hemo text-white hover:bg-hemo-dark"

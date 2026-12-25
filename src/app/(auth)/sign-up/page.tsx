@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, UploadCloud } from "lucide-react";
+import { Eye, EyeOff, UploadCloud, Globe } from "lucide-react";
 import HemoLogo from "@/components/shared/HemoLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,7 +19,6 @@ import { Separator } from "@/components/ui/separator";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
-// Replace these with nuhil/bangladesh-geocode JSON files in src/data/
 const MOCK_DISTRICTS = [
   { id: "1", name: "Dhaka" },
   { id: "2", name: "Tangail" },
@@ -67,25 +66,25 @@ const SignUpPage = () => {
     }
 
     setLoading(true);
-    // 1. Upload avatar file to imgbb API using NEXT_PUBLIC_IMGBB_API_KEY
-    // 2. Call Better Auth signUp.email with name, email, password, image, bloodGroup, district, upazila, role: "donor", status: "active"
     console.log(Object.fromEntries(formData.entries()));
     setLoading(false);
+  };
+
+  const handleGoogleSignUp = async () => {
+    console.log("Google sign up clicked");
   };
 
   return (
     <section className="AuthfullScreen flex min-h-screen w-full items-center justify-center bg-background px-4 py-12">
       <div className="mx-auto w-full max-w-xl">
-        {/* Top Logo */}
         <div className="mb-6 flex justify-center">
           <HemoLogo />
         </div>
 
-        <Card className="overflow-hidden border-border bg-card shadow-lg">
-          {/* Thin Crimson Accent Bar */}
+        <Card className="overflow-hidden border-border bg-card pt-0 shadow-lg">
           <div className="bg-hemo-gradient h-1.5 w-full" />
 
-          <CardHeader className="space-y-1.5 pb-4 text-center">
+          <CardHeader className="space-y-1.5 pb-4 pt-6 text-center">
             <CardTitle className="text-2xl font-bold tracking-tight text-foreground">
               Create your donor account
             </CardTitle>
@@ -94,9 +93,8 @@ const SignUpPage = () => {
             </CardDescription>
           </CardHeader>
 
-          <CardContent>
+          <CardContent className="space-y-4">
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Name & Email */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="name">Full Name</Label>
@@ -121,7 +119,6 @@ const SignUpPage = () => {
                 </div>
               </div>
 
-              {/* Avatar Upload (imgbb) & Blood Group */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="avatar">Avatar Photo</Label>
@@ -168,7 +165,6 @@ const SignUpPage = () => {
                 </div>
               </div>
 
-              {/* District & Upazila */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="district">District</Label>
@@ -213,7 +209,6 @@ const SignUpPage = () => {
                 </div>
               </div>
 
-              {/* Password & Confirm Password */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
@@ -267,6 +262,24 @@ const SignUpPage = () => {
                 {loading ? "Creating account..." : "Register as a Donor"}
               </Button>
             </form>
+
+            <div className="relative flex items-center py-1">
+              <div className="flex-grow border-t border-border" />
+              <span className="mx-3 shrink-0 text-xs text-muted-foreground">
+                OR
+              </span>
+              <div className="flex-grow border-t border-border" />
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleGoogleSignUp}
+              className="w-full gap-2 font-medium"
+            >
+              <Globe className="h-4 w-4 text-hemo dark:text-rose-400" />
+              Continue with Google
+            </Button>
           </CardContent>
 
           <Separator />
