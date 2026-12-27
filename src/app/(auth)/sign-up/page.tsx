@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, UploadCloud, Globe } from "lucide-react";
+import { Eye, EyeOff, UploadCloud, Globe, Link as LinkIcon } from "lucide-react";
 import HemoLogo from "@/components/shared/HemoLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { signUp } from "@/lib/auth-client";
+import { toast } from "sonner";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
@@ -39,6 +41,7 @@ const selectClassName =
 const SignUpPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [selectedDistrict, setSelectedDistrict] = useState("");
+  const [avatarMode, setAvatarMode] = useState<"url" | "file">("url");
   const [avatarName, setAvatarName] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -52,6 +55,8 @@ const SignUpPage = () => {
     setError("");
 
     const formData = new FormData(e.currentTarget);
+    const userData = Object.fromEntries(formData.entries()) as { name: string, email: string, password: string };
+    console.log('Data before sub', userData);
     const password = String(formData.get("password") || "");
     const confirmPassword = String(formData.get("confirm_password") || "");
 
@@ -64,6 +69,15 @@ const SignUpPage = () => {
       setError("Passwords do not match.");
       return;
     }
+
+    const {data, error} = await signUp.email({
+      ...userData,
+    })
+
+    console.log('Data after sub', data);
+    toast.error(`${error?.message}`)
+    console.log('Error after sub',error);
+
 
     setLoading(true);
     console.log(Object.fromEntries(formData.entries()));
@@ -121,27 +135,69 @@ const SignUpPage = () => {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="avatar">Avatar Photo</Label>
-                  <label
-                    htmlFor="avatar"
-                    className="flex h-9 cursor-pointer items-center gap-2 rounded-md border border-dashed border-input px-3 text-sm text-muted-foreground transition hover:border-hemo/60 hover:text-foreground"
-                  >
-                    <UploadCloud className="h-4 w-4 shrink-0 text-hemo dark:text-rose-400" />
-                    <span className="truncate">
-                      {avatarName || "Upload image (imgbb)"}
-                    </span>
-                    <input
-                      id="avatar"
-                      name="avatar"
-                      type="file"
-                      accept="image/*"
-                      required
-                      className="sr-only"
-                      onChange={(e) =>
-                        setAvatarName(e.target.files?.[0]?.name || "")
-                      }
-                    />
-                  </label>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor={avatarMode === "url" ? "avatarUrl" : "avatar"}>
+                      Profile Photo{" "}
+                      <span className="text-xs font-normal text-muted-foreground">
+                        (Optional)
+                      </span>
+                    </Label>
+                    <div className="inline-flex rounded-md border border-border bg-muted/40 p-0.5 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => setAvatarMode("url")}
+                        className={`rounded px-2 py-0.5 font-medium transition ${avatarMode === "url"
+                            ? "bg-background text-foreground shadow-xs"
+                            : "text-muted-foreground hover:text-foreground"
+                          }`}
+                      >
+                        URL
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setAvatarMode("file")}
+                        className={`rounded px-2 py-0.5 font-medium transition ${avatarMode === "file"
+                            ? "bg-background text-foreground shadow-xs"
+                            : "text-muted-foreground hover:text-foreground"
+                          }`}
+                      >
+                        File
+                      </button>
+                    </div>
+                  </div>
+
+                  {avatarMode === "url" ? (
+                    <div className="relative">
+                      <LinkIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input
+                        id="avatarUrl"
+                        name="avatarUrl"
+                        type="url"
+                        placeholder="https://example.com/photo.jpg"
+                        className="pl-9"
+                      />
+                    </div>
+                  ) : (
+                    <label
+                      htmlFor="avatar"
+                      className="flex h-9 cursor-pointer items-center gap-2 rounded-md border border-dashed border-input px-3 text-sm text-muted-foreground transition hover:border-hemo/60 hover:text-foreground"
+                    >
+                      <UploadCloud className="h-4 w-4 shrink-0 text-hemo dark:text-rose-400" />
+                      <span className="truncate">
+                        {avatarName || "Choose an image file"}
+                      </span>
+                      <input
+                        id="avatar"
+                        name="avatar"
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        onChange={(e) =>
+                          setAvatarName(e.target.files?.[0]?.name || "")
+                        }
+                      />
+                    </label>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -264,11 +320,11 @@ const SignUpPage = () => {
             </form>
 
             <div className="relative flex items-center py-1">
-              <div className="flex-grow border-t border-border" />
+              <div className="grow border-t border-border" />
               <span className="mx-3 shrink-0 text-xs text-muted-foreground">
                 OR
               </span>
-              <div className="flex-grow border-t border-border" />
+              <div className="grow border-t border-border" />
             </div>
 
             <Button
