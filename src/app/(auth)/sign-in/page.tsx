@@ -16,6 +16,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { signIn } from "@/lib/auth-client";
+import { toast } from "sonner";
 
 const SignInPage = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -24,11 +26,18 @@ const SignInPage = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
-    const formData = new FormData(e.currentTarget);
+    const formData = new FormData(e.currentTarget)
+    const userData = Object.fromEntries(formData.entries()) as {email: string, password: string};
     const email = formData.get("email");
     const password = formData.get("password");
 
-    // Wire up Better Auth signIn.email({ email, password }) here
+    const { data, error } = await signIn.email({
+      ...userData,
+      callbackURL: '/'
+
+    })
+    toast.error(`${error?.message}`)
+
     console.log({ email, password });
     setLoading(false);
   };
@@ -134,7 +143,7 @@ const SignInPage = () => {
           <CardFooter className="justify-center py-4 text-sm text-muted-foreground">
             Don&apos;t have an account?{" "}
             <Link
-              href="/register"
+              href="/sign-up"
               className="ml-1.5 font-semibold text-hemo transition hover:text-hemo-dark hover:underline dark:text-rose-400"
             >
               Register as a Donor

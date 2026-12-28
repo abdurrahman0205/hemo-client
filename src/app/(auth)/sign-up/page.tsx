@@ -18,6 +18,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { signUp } from "@/lib/auth-client";
 import { toast } from "sonner";
+import { redirect } from "next/navigation";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
@@ -72,7 +73,13 @@ const SignUpPage = () => {
 
     const {data, error} = await signUp.email({
       ...userData,
+      callbackURL: '/'
     })
+
+    if (data?.user.email) {
+      toast.success(`Successfully created account.`)
+      redirect('/')
+    }
 
     console.log('Data after sub', data);
     toast.error(`${error?.message}`)

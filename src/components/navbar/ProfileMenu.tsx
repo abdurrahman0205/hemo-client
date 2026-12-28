@@ -125,7 +125,7 @@ const NavProfile = () => {
           </Button>
         </div>
       ) : (
-        <Link href="/login">
+        <Link href="/sign-in">
           <Button className="h-9 gap-2 rounded-lg bg-hemo px-4 text-white hover:bg-hemo-dark">
             <LogIn className="size-4" />
             Sign in
