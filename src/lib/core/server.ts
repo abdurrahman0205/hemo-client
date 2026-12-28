@@ -23,3 +23,19 @@ export const authFetch = async (api:string) => {
   });
   return res;
 };
+
+
+export const requireUser = async () => {
+  const session = await getSession();
+  const user = session?.user;
+  if (!user) redirect("/unauthorized");
+
+  return user;
+};
+
+export const requireRole = async (role: string) => {
+  const user = await requireUser();
+  if (user.role !== role) redirect("/unauthorized");
+
+  return user;
+};

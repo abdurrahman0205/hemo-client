@@ -152,3 +152,11 @@
 .bg-hemo-footer {
   background: linear-gradient(180deg, #2b0710 0%, #160409 100%);
 }
+
+/* ড্যাশবোর্ডের ভেতর মেইন সাইটের Navbar ও Footer লুকানোর জন্য */
+body:has(.dashboard-layout)>header,
+body:has(.dashboard-layout)>footer,
+body:has(.dashboard-layout) .main-navbar,
+body:has(.dashboard-layout) .main-footer {
+  display: none !important;
+}

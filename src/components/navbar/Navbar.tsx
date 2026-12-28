@@ -6,7 +6,7 @@ import ProfileMenu from "../navbar/ProfileMenu";
 
 const Navbar = () => {
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/90 backdrop-blur-md main-navbar">
       {/* Container only */}
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
         {/* Left: Logo */}

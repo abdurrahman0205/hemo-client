@@ -4,7 +4,7 @@ import { Separator } from "@/components/ui/separator";
 
 const Footer = () => {
   return (
-    <footer className="bg-hemo-footer w-full text-rose-100/80">
+    <footer className="bg-hemo-footer w-full text-rose-100/80 .main-footer">
       {/* Container only */}
       <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
