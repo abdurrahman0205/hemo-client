@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/navbar/Navbar";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
+import HemoAssistant from "@/components/HemoAssistant";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -41,7 +42,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
 
         <Navbar />
-        <main>{children}</main>
+          <main>{children}</main>
+            <HemoAssistant />
+
           <Footer />
         </ThemeProvider>
         <Toaster />

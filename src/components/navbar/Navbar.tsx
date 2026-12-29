@@ -32,6 +32,12 @@ const Navbar = () => {
           >
             Search Donors
           </Link>
+          <Link
+            href="/funding"
+            className="text-sm font-medium text-foreground/80 transition hover:text-hemo dark:hover:text-rose-400"
+          >
+            Funding
+          </Link>
         </nav>
 
         {/* Right: Separate CSR Islands */}

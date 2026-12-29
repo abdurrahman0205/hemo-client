@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
+import ThemeToggle from "@/components/navbar/ThemeToggle"; // adjust import name if different
+import ProfileMenu from "@/components/navbar/ProfileMenu";   // adjust import name if different
 
 export default async function DashboardLayout({
   children,
@@ -22,11 +24,15 @@ export default async function DashboardLayout({
                 Dashboard
               </span>
             </div>
-            {/* Add ThemeToggle or NavProfile here if needed */}
+
+            <div className="flex items-center gap-3">
+              <ThemeToggle />
+              <ProfileMenu />
+            </div>
           </header>
           <div className="p-4 md:p-6">{children}</div>
         </main>
       </SidebarProvider>
-  </div>
+    </div>
   );
 }

@@ -13,6 +13,7 @@ import {
   Plus,
   User,
   Users,
+  Wallet
 } from "lucide-react";
 import { toast } from "sonner";
 import { signOut, useSession } from "@/lib/auth-client";
@@ -48,29 +49,31 @@ const DashboardSidebar = () => {
 
   const commonItems = [
     { title: "Overview", url: "/dashboard", icon: LayoutDashboard },
-    { title: "Profile", url: "/dashboard/profile", icon: User },
+    { title: "Profile", url: "/dashboard/Profile", icon: User },
+    { title: "Funding", url: "/dashboard/Funding", icon: Wallet },
+
   ];
 
   const donorItems = [
     {
       title: "My Donation Requests",
-      url: "/dashboard/my-donation-requests",
+      url: "/dashboard/MyDonationRequests",
       icon: ClipboardList,
     },
     {
       title: "Create Request",
-      url: "/dashboard/create-donation-request",
+      url: "/dashboard/CreateDonationRequest",
       icon: Plus,
     },
   ];
 
   const adminVolunteerItems = [
     ...(role === "admin"
-      ? [{ title: "All Users", url: "/dashboard/all-users", icon: Users }]
+      ? [{ title: "All Users", url: "/dashboard/AllUsers", icon: Users }]
       : []),
     {
       title: "All Blood Requests",
-      url: "/dashboard/all-blood-donation-request",
+      url: "/dashboard/AllBloodDonationRequest",
       icon: Droplets,
     },
   ];
@@ -188,7 +191,7 @@ const DashboardSidebar = () => {
               </DropdownMenuTrigger>
 
               <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem render={<Link href="/dashboard/profile" />}>
+                <DropdownMenuItem render={<Link href="/dashboard/Profile" />}>
                   <User className="mr-2 h-4 w-4" />
                   Profile
                 </DropdownMenuItem>
