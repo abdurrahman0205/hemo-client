@@ -19,22 +19,9 @@ import { Separator } from "@/components/ui/separator";
 import { signUp } from "@/lib/auth-client";
 import { toast } from "sonner";
 import { redirect } from "next/navigation";
+import { getDistricts, getUpazilasByDistrict } from "@/lib/bdLocations";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
-
-const MOCK_DISTRICTS = [
-  { id: "1", name: "Dhaka" },
-  { id: "2", name: "Tangail" },
-  { id: "3", name: "Chattogram" },
-];
-
-const MOCK_UPAZILAS = [
-  { id: "101", district_id: "1", name: "Dhanmondi" },
-  { id: "102", district_id: "1", name: "Mirpur" },
-  { id: "201", district_id: "2", name: "Tangail Sadar" },
-  { id: "202", district_id: "2", name: "Mirzapur" },
-  { id: "301", district_id: "3", name: "Panchlaish" },
-];
 
 const selectClassName =
   "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#161013]";
@@ -42,14 +29,14 @@ const selectClassName =
 const SignUpPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [selectedDistrict, setSelectedDistrict] = useState("");
+  const [selectedUpazila, setSelectedUpazila] = useState("");
   const [avatarMode, setAvatarMode] = useState<"url" | "file">("url");
   const [avatarName, setAvatarName] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const filteredUpazilas = MOCK_UPAZILAS.filter(
-    (u) => u.district_id === selectedDistrict
-  );
+  const districts = getDistricts();
+  const filteredUpazilas = getUpazilasByDistrict(selectedDistrict);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -73,6 +60,8 @@ const SignUpPage = () => {
 
     const {data, error} = await signUp.email({
       ...userData,
+      district: selectedDistrict,
+      upazila: selectedUpazila,
       callbackURL: '/'
     })
 
@@ -236,15 +225,18 @@ const SignUpPage = () => {
                     name="district"
                     required
                     value={selectedDistrict}
-                    onChange={(e) => setSelectedDistrict(e.target.value)}
+                    onChange={(e) => {
+                      setSelectedDistrict(e.target.value);
+                      setSelectedUpazila("");
+                    }}
                     className={selectClassName}
                   >
                     <option value="" disabled>
                       Select district
                     </option>
-                    {MOCK_DISTRICTS.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name}
+                    {districts.map((district) => (
+                      <option key={district} value={district}>
+                        {district}
                       </option>
                     ))}
                   </select>
@@ -256,16 +248,17 @@ const SignUpPage = () => {
                     id="upazila"
                     name="upazila"
                     required
-                    defaultValue=""
+                    value={selectedUpazila}
+                    onChange={(e) => setSelectedUpazila(e.target.value)}
                     disabled={!selectedDistrict}
                     className={selectClassName}
                   >
                     <option value="" disabled>
                       Select upazila
                     </option>
-                    {filteredUpazilas.map((u) => (
-                      <option key={u.id} value={u.name}>
-                        {u.name}
+                    {filteredUpazilas.map((upazila) => (
+                      <option key={upazila} value={upazila}>
+                        {upazila}
                       </option>
                     ))}
                   </select>

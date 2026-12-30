@@ -21,29 +21,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getDistricts, getUpazilasByDistrict } from "@/lib/bdLocations";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
-const DISTRICTS = [
-  "Dhaka",
-  "Tangail",
-  "Chattogram",
-  "Sylhet",
-  "Rajshahi",
-  "Khulna",
-];
-const UPAZILAS = [
-  "Dhanmondi",
-  "Mirpur",
-  "Tangail Sadar",
-  "Halishahar",
-  "Sylhet Sadar",
-  "Boalia",
-];
 
 export default function CreateDonationRequestPage() {
   const [bloodGroup, setBloodGroup] = useState("");
   const [district, setDistrict] = useState("");
   const [upazila, setUpazila] = useState("");
+
+  const districts = getDistricts();
+  const upazilas = getUpazilasByDistrict(district);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -124,14 +112,18 @@ export default function CreateDonationRequestPage() {
               <div className="space-y-2">
                 <Label htmlFor="district">Recipient District</Label>
                 <Select
-                  onValueChange={(value) => value && setDistrict(value)}
+                  onValueChange={(value) => {
+                    if (!value) return;
+                    setDistrict(value);
+                    setUpazila("");
+                  }}
                   value={district}
                 >
                   <SelectTrigger className="w-full" id="district">
                     <SelectValue placeholder="Select district" />
                   </SelectTrigger>
                   <SelectContent>
-                    {DISTRICTS.map((item) => (
+                    {districts.map((item) => (
                       <SelectItem key={item} value={item}>
                         {item}
                       </SelectItem>
@@ -143,6 +135,7 @@ export default function CreateDonationRequestPage() {
               <div className="space-y-2">
                 <Label htmlFor="upazila">Recipient Upazila</Label>
                 <Select
+                  disabled={!district}
                   onValueChange={(value) => value && setUpazila(value)}
                   value={upazila}
                 >
@@ -150,7 +143,7 @@ export default function CreateDonationRequestPage() {
                     <SelectValue placeholder="Select upazila" />
                   </SelectTrigger>
                   <SelectContent>
-                    {UPAZILAS.map((item) => (
+                    {upazilas.map((item) => (
                       <SelectItem key={item} value={item}>
                         {item}
                       </SelectItem>

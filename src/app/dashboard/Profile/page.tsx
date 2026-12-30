@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getDistricts, getUpazilasByDistrict } from "@/lib/bdLocations";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
@@ -34,6 +35,9 @@ export default function ProfilePage() {
   });
 
   const [draft, setDraft] = useState(profile);
+
+  const districts = getDistricts();
+  const upazilas = getUpazilasByDistrict(draft.district);
 
   const handleEdit = () => {
     setDraft(profile);
@@ -183,26 +187,47 @@ export default function ProfilePage() {
 
               <div className="space-y-2">
                 <Label htmlFor="district">District</Label>
-                <Input
+                <Select
                   disabled={!isEditing}
-                  id="district"
-                  onChange={(e) =>
-                    setDraft({ ...draft, district: e.target.value })
+                  onValueChange={(value) =>
+                    value &&
+                    setDraft({ ...draft, district: value, upazila: "" })
                   }
                   value={isEditing ? draft.district : profile.district}
-                />
+                >
+                  <SelectTrigger className="w-full" id="district">
+                    <SelectValue placeholder="Select district" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {districts.map((district) => (
+                      <SelectItem key={district} value={district}>
+                        {district}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="upazila">Upazila</Label>
-                <Input
-                  disabled={!isEditing}
-                  id="upazila"
-                  onChange={(e) =>
-                    setDraft({ ...draft, upazila: e.target.value })
+                <Select
+                  disabled={!isEditing || !draft.district}
+                  onValueChange={(value) =>
+                    value && setDraft({ ...draft, upazila: value })
                   }
                   value={isEditing ? draft.upazila : profile.upazila}
-                />
+                >
+                  <SelectTrigger className="w-full" id="upazila">
+                    <SelectValue placeholder="Select upazila" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {upazilas.map((upazila) => (
+                      <SelectItem key={upazila} value={upazila}>
+                        {upazila}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="space-y-2">

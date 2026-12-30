@@ -69,11 +69,11 @@ const DashboardSidebar = () => {
 
   const adminVolunteerItems = [
     ...(role === "admin"
-      ? [{ title: "All Users", url: "/dashboard/AllUsers", icon: Users }]
+      ? [{ title: "All Users", url: "/dashboard/all-users", icon: Users }]
       : []),
     {
       title: "All Blood Requests",
-      url: "/dashboard/AllBloodDonationRequest",
+      url: "/dashboard/all-blood-donation-request",
       icon: Droplets,
     },
   ];

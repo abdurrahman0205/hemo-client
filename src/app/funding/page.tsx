@@ -1,310 +1,199 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowRight, Heart, Landmark, Lock, Sparkles } from "lucide-react";
-import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import { HeartHandshake, CreditCard, ShieldCheck, DollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+import { CURRENT_USER } from "@/lib/dashboardRole";
 
-const PRESET_AMOUNTS = [200, 500, 1000, 2500];
+type FundRecord = {
+  _id: string;
+  donorName: string;
+  donorEmail: string;
+  amount: number;
+  date: string;
+  status: "paid";
+};
 
-const INITIAL_CONTRIBUTIONS = [
-  { id: "1", name: "Ayesha Rahman", amount: 1000, date: "Dec 28, 2026", method: "SSLCommerz" },
-  { id: "2", name: "Arif Hossain", amount: 500, date: "Dec 26, 2026", method: "Stripe" },
-  { id: "3", name: "Kamrul Islam", amount: 2500, date: "Dec 24, 2026", method: "SSLCommerz" },
-  { id: "4", name: "Sarah Akter", amount: 1000, date: "Dec 21, 2026", method: "Stripe" },
-  { id: "5", name: "Tanvir Ahmed", amount: 500, date: "Dec 18, 2026", method: "SSLCommerz" },
+const PRESET_AMOUNTS = [5, 10, 25, 50];
+
+const INITIAL_FUNDS: FundRecord[] = [
+  { _id: "f1", donorName: "Abdur Rahman", donorEmail: "abdur@hemo.test", amount: 25, date: "2026-12-28", status: "paid" },
+  { _id: "f2", donorName: "Sadia Islam", donorEmail: "sadia@hemo.test", amount: 50, date: "2026-12-26", status: "paid" },
+  { _id: "f3", donorName: "Kamrul Islam", donorEmail: "kamrul@hemo.test", amount: 10, date: "2026-12-24", status: "paid" },
+  { _id: "f4", donorName: "Nusrat Jahan", donorEmail: "nusrat@hemo.test", amount: 15, date: "2026-12-20", status: "paid" },
 ];
 
 export default function FundingPage() {
-  const [selectedAmount, setSelectedAmount] = useState<number | null>(500);
-  const [customAmount, setCustomAmount] = useState<string>("500");
-  const [message, setMessage] = useState("");
-  const [contributions, setContributions] = useState(INITIAL_CONTRIBUTIONS);
-  const [totalFund, setTotalFund] = useState(48500);
+  const router = useRouter();
+  const [funds] = useState<FundRecord[]>(INITIAL_FUNDS);
+  const [selectedAmount, setSelectedAmount] = useState<number>(10);
+  const [customAmount, setCustomAmount] = useState<string>("");
+  const [loading, setLoading] = useState(false);
 
-  const handlePresetSelect = (amount: number) => {
-    setSelectedAmount(amount);
-    setCustomAmount(amount.toString());
-  };
+  const finalAmount = customAmount ? Number(customAmount) : selectedAmount;
+  const totalRaised = funds.reduce((sum, item) => sum + item.amount, 0);
 
-  const handleCustomChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setCustomAmount(val);
-    const num = parseInt(val, 10);
-    setSelectedAmount(PRESET_AMOUNTS.includes(num) ? num : null);
-  };
+  const handleCheckout = async () => {
+    if (!finalAmount || finalAmount < 1) return;
+    setLoading(true);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const amountNum = parseInt(customAmount, 10);
-    if (!amountNum || amountNum <= 0) {
-      toast.error("Please enter a valid amount");
-      return;
+    try {
+      const res = await fetch("/api/checkout_sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: finalAmount,
+          donorName: CURRENT_USER.name,
+          donorEmail: CURRENT_USER.email,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || "Could not create checkout session");
+      }
+
+      window.location.href = data.url;
+    } catch (err) {
+      console.error("Stripe checkout error:", err);
+      alert("পেমেন্ট শুরু করতে সমস্যা হয়েছে। কনসোল চেক করো।");
+    } finally {
+      setLoading(false);
     }
-
-    const newContrib = {
-      id: (contributions.length + 1).toString(),
-      name: "Abdur Rahman",
-      amount: amountNum,
-      date: new Date().toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-      method: "SSLCommerz",
-    };
-
-    setContributions([newContrib, ...contributions]);
-    setTotalFund((prev) => prev + amountNum);
-    setMessage("");
-    toast.success(`Thank you! ৳${amountNum} successfully contributed.`);
   };
+
+
 
   return (
-    <div className="min-h-screen bg-background text-foreground py-10">
-      <div className="container max-w-6xl mx-auto px-4 md:px-6 space-y-8">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-border pb-6">
+    <section className="w-full bg-background py-10 sm:py-14">
+      <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
-              Community Funding
-              <Sparkles className="h-5 w-5 text-rose-500 fill-rose-500" />
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Support Hemo Funding
             </h1>
-            <p className="text-muted-foreground mt-1 text-sm md:text-base">
-              Every contribution helps keep lifesaving work moving. Support blood donation operations.
+            <p className="mt-1 text-sm text-muted-foreground">
+              Your contribution keeps emergency blood matching and community outreach running.
             </p>
           </div>
-          <Button
-            variant="outline"
-            className="gap-2 border-border text-foreground hover:bg-muted self-start md:self-auto"
-            render={<Link href="/dashboard" />}
-          >
-            Go to Dashboard <ArrowRight className="h-4 w-4" />
-          </Button>
+          <div className="inline-flex items-center gap-2 rounded-xl border border-[#9F1239]/30 bg-[#9F1239]/10 px-4 py-2 text-sm font-semibold text-[#9F1239] dark:text-rose-400">
+            <DollarSign className="h-4 w-4" />
+            Total Raised: ${totalRaised.toLocaleString()}
+          </div>
         </div>
 
-        {/* 2-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left: Give a Fund Form */}
-          <Card className="lg:col-span-5 border-border bg-card">
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                <Heart className="h-4 w-4 text-[#9F1239] fill-[#9F1239]" />
-                Give a Fund
-              </CardTitle>
-              <CardDescription>
-                Choose an amount to donate and support our community.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid grid-cols-2 gap-2.5">
-                  {PRESET_AMOUNTS.map((amt) => {
-                    const isSelected = selectedAmount === amt;
-                    return (
-                      <Button
-                        key={amt}
-                        type="button"
-                        variant={isSelected ? "default" : "outline"}
-                        className={`h-11 font-medium transition-all ${isSelected
-                            ? "bg-[#9F1239] hover:bg-[#881337] text-white"
-                            : "border-border hover:bg-muted text-muted-foreground"
-                          }`}
-                        onClick={() => handlePresetSelect(amt)}
-                      >
-                        ৳{amt}
-                      </Button>
-                    );
-                  })}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          {/* Donate / Stripe Checkout Box */}
+          <Card className="border-border bg-card lg:col-span-1">
+            <CardContent className="space-y-5 p-6">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#9F1239]/15 text-[#9F1239] dark:text-rose-400">
+                  <HeartHandshake className="h-5 w-5" />
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="customAmount">Custom Amount (BDT)</Label>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-2.5 text-muted-foreground font-medium text-sm">
-                      ৳
-                    </span>
-                    <Input
-                      id="customAmount"
-                      type="number"
-                      value={customAmount}
-                      onChange={handleCustomChange}
-                      className="pl-8"
-                      placeholder="Enter amount"
-                      required
-                      min="10"
-                    />
-                  </div>
+                <div>
+                  <h2 className="text-base font-semibold text-foreground">Give a Fund</h2>
+                  <p className="text-xs text-muted-foreground">Secured by Stripe Checkout</p>
                 </div>
+              </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="message">Note / Message (Optional)</Label>
-                  <Textarea
-                    id="message"
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Leave a brief message or dedication..."
-                    rows={3}
-                    className="resize-none"
-                  />
-                </div>
+              <div className="grid grid-cols-2 gap-2">
+                {PRESET_AMOUNTS.map((amount) => {
+                  const isActive = !customAmount && selectedAmount === amount;
+                  return (
+                    <button
+                      key={amount}
+                      type="button"
+                      onClick={() => { setSelectedAmount(amount); setCustomAmount(""); }}
+                      className={cn(
+                        "cursor-pointer rounded-lg border py-2.5 text-sm font-semibold transition",
+                        isActive
+                          ? "border-hemo bg-hemo text-white"
+                          : "border-border bg-background text-foreground hover:border-hemo/50"
+                      )}
+                    >
+                      ${amount}
+                    </button>
+                  );
+                })}
+              </div>
 
-                <Button
-                  type="submit"
-                  className="w-full h-11 bg-[#9F1239] text-white hover:bg-[#881337] gap-2 font-medium"
-                >
-                  <Heart className="h-4 w-4 fill-white" /> Donate Now
-                </Button>
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-muted-foreground">Or enter custom amount (USD)</label>
+                <Input
+                  min={1}
+                  onChange={(e) => setCustomAmount(e.target.value)}
+                  placeholder="e.g. 15"
+                  type="number"
+                  value={customAmount}
+                  className="bg-background"
+                />
+              </div>
 
-                <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground pt-1">
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>Secured via SSLCommerz / Stripe</span>
-                </div>
-              </form>
+              <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
+                Donating as <span className="font-medium text-foreground">{CURRENT_USER.name}</span> ({CURRENT_USER.email})
+              </div>
+
+              <Button
+                type="button"
+                disabled={loading || !finalAmount || finalAmount < 1}
+                onClick={handleCheckout}
+                className="w-full cursor-pointer bg-hemo text-white hover:bg-[#881337]"
+              >
+                <CreditCard className="mr-2 h-4 w-4" />
+                {loading ? "Redirecting to Stripe..." : `Donate $${finalAmount || 0}`}
+              </Button>
+
+              <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                Demo mode — redirects to /funding/success
+              </p>
             </CardContent>
           </Card>
 
-          {/* Right: Total Banner & Recent Contributions Table */}
-          <div className="lg:col-span-7 space-y-6">
-            <Card className="border-[#9F1239]/20 bg-gradient-to-r from-[#9F1239]/15 to-[#881337]/5">
-              <CardContent className="p-5">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 shrink-0 rounded-full bg-[#9F1239]/20 flex items-center justify-center text-[#9F1239]">
-                      <Landmark className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-medium text-rose-400 uppercase tracking-wider">
-                        Total community contributions
-                      </p>
-                      <p className="text-3xl font-extrabold text-foreground mt-0.5">
-                        ৳{totalFund.toLocaleString()}
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {contributions.length} contributions • Raised by people like you
-                      </p>
-                    </div>
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className="self-start sm:self-center border-rose-500/30 text-rose-400 bg-rose-500/5"
-                  >
-                    Goal: Support 100+ camps
-                  </Badge>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-border bg-card">
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <CardTitle className="text-lg font-semibold">
-                      Recent Contributions
-                    </CardTitle>
-                    <CardDescription>
-                      Thank you to our community donors for your vital support.
-                    </CardDescription>
-                  </div>
-                  <Badge variant="outline" className="text-xs text-muted-foreground">
-                    {contributions.length} total
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto rounded-md border border-border">
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="border-border bg-muted/30">
-                        <TableHead className="text-xs uppercase font-semibold">
-                          Contributor
-                        </TableHead>
-                        <TableHead className="text-xs uppercase font-semibold">
-                          Amount
-                        </TableHead>
-                        <TableHead className="text-xs uppercase font-semibold">
-                          Payment
-                        </TableHead>
-                        <TableHead className="text-xs uppercase font-semibold">
-                          Date
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {contributions.map((c) => (
-                        <TableRow key={c.id} className="border-border">
-                          <TableCell className="font-medium text-foreground">
-                            <div className="flex items-center gap-2.5">
-                              <Avatar className="h-7 w-7">
-                                <AvatarFallback className="bg-zinc-800 text-[10px] text-white">
-                                  {c.name
-                                    .split(" ")
-                                    .map((n) => n[0])
-                                    .join("")}
-                                </AvatarFallback>
-                              </Avatar>
-                              <span>{c.name}</span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="font-semibold text-foreground">
-                            ৳{c.amount.toLocaleString()}
-                          </TableCell>
-                          <TableCell>
-                            <Badge
-                              variant="outline"
-                              className="text-[10px] py-0 px-2 font-normal text-muted-foreground"
-                            >
-                              {c.method}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-muted-foreground text-sm">
-                            {c.date}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-
-                <div className="flex items-center justify-between text-xs text-muted-foreground mt-4">
-                  <span>
-                    Showing 1-{contributions.length} of {contributions.length} contributions
-                  </span>
-                  <div className="flex gap-1.5">
-                    <Button disabled size="sm" variant="outline">
-                      Previous
-                    </Button>
-                    <Button disabled size="sm" variant="outline">
-                      Next
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+          {/* Funding History Table */}
+          <Card className="border-border bg-card overflow-hidden lg:col-span-2">
+            <CardContent className="p-0">
+              <div className="border-b border-border px-5 py-4">
+                <h2 className="text-base font-semibold text-foreground">Recent Contributions</h2>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-border bg-muted/40 text-xs uppercase text-muted-foreground">
+                    <tr>
+                      <th className="px-5 py-3 font-medium">Donor</th>
+                      <th className="px-5 py-3 font-medium">Amount</th>
+                      <th className="px-5 py-3 font-medium">Date</th>
+                      <th className="px-5 py-3 text-right font-medium">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {funds.map((fund) => (
+                      <tr key={fund._id} className="transition hover:bg-muted/20">
+                        <td className="px-5 py-3.5">
+                          <div className="font-medium text-foreground">{fund.donorName}</div>
+                          <div className="text-xs text-muted-foreground">{fund.donorEmail}</div>
+                        </td>
+                        <td className="px-5 py-3.5 font-semibold text-foreground">${fund.amount}</td>
+                        <td className="px-5 py-3.5 text-xs text-muted-foreground">{fund.date}</td>
+                        <td className="px-5 py-3.5 text-right">
+                          <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium capitalize text-emerald-600 dark:text-emerald-400">
+                            {fund.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

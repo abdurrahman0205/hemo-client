@@ -24,7 +24,9 @@ export const auth = betterAuth({
     additionalFields: {
       role: { type: 'string', input: true, defaultValue: 'donor'},
       isBlocked: { type: 'boolean', input: true, defaultValue: false },
-      status: {type: 'boolean', input: true, defaultValue: true}
+      status: {type: 'boolean', input: true, defaultValue: true},
+      district: { type: 'string', input: true, defaultValue: '' },
+      upazila: { type: 'string', input: true, defaultValue: '' }
     }
   },
 
