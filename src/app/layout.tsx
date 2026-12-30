@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/navbar/Navbar";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
-import HemoAssistant from "@/components/HemoAssistant";
+import HemoAssistant from "@/components/chatbot/HemoAssistant";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
