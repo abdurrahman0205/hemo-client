@@ -185,7 +185,7 @@ export default function DashboardOverviewPage() {
           <Button
             variant="outline"
             className="gap-2 border-[#9F1239]/60 text-rose-400 hover:bg-[#9F1239]/15"
-            render={<Link href="/dashboard/MyDonationRequests" />}
+            render={<Link href="/dashboard/my-donation-requests" />}
           >
             View All My Requests
             <ArrowRight className="h-4 w-4" />

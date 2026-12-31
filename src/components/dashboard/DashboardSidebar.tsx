@@ -49,20 +49,20 @@ const DashboardSidebar = () => {
 
   const commonItems = [
     { title: "Overview", url: "/dashboard", icon: LayoutDashboard },
-    { title: "Profile", url: "/dashboard/Profile", icon: User },
-    { title: "Funding", url: "/dashboard/Funding", icon: Wallet },
+    { title: "Profile", url: "/dashboard/profile", icon: User },
+    { title: "Funding", url: "/dashboard/funding", icon: Wallet },
 
   ];
 
   const donorItems = [
     {
       title: "My Donation Requests",
-      url: "/dashboard/MyDonationRequests",
+      url: "/dashboard/my-donation-requests",
       icon: ClipboardList,
     },
     {
       title: "Create Request",
-      url: "/dashboard/CreateDonationRequest",
+      url: "/dashboard/create-donation-request",
       icon: Plus,
     },
   ];
@@ -191,7 +191,7 @@ const DashboardSidebar = () => {
               </DropdownMenuTrigger>
 
               <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem render={<Link href="/dashboard/Profile" />}>
+                <DropdownMenuItem render={<Link href="/dashboard/profile" />}>
                   <User className="mr-2 h-4 w-4" />
                   Profile
                 </DropdownMenuItem>

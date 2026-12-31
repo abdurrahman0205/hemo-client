@@ -169,7 +169,7 @@ export default function MyDonationRequestsPage() {
 
           <Button
             className="gap-1.5 bg-[#9F1239] text-white hover:bg-[#881337]"
-            render={<Link href="/dashboard/CreateDonationRequest" />}
+            render={<Link href="/dashboard/create-donation-request" />}
           >
             <Plus className="h-4 w-4" />
             New Request
