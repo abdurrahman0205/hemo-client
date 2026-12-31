@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import DonationRequestCard, {
   type BloodRequest,
 } from "@/components/cards/DonationRequestCard";
-import { getData } from "@/lib/core/client";
+import { getDataNP } from "@/lib/core/client";
 
 const BLOOD_GROUPS = ["All", "O-", "O+", "A+", "A-", "B+", "B-", "AB+", "AB-"];
 
@@ -20,7 +20,7 @@ const DonationRequestsPage = () => {
   useEffect(() => {
     const loadRequests = async () => {
       try {
-        const data = await getData(`${process.env.BASE_API_URL}/donation-request`);
+        const data = await getDataNP(`/donation-request`);
         setRequests(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error("Failed to fetch donation requests:", err);
