@@ -1,5 +1,5 @@
 // src/app/api/chat/route.ts
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { NextResponse } from "next/server";
 import { WEBSITE_CONTEXT } from "@/lib/ai/website-context";
 
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
         `,
         maxOutputTokens: 700,
         thinkingConfig: {
-          thinkingBudget: 0,
+          thinkingLevel: ThinkingLevel.MINIMAL,
         },
       },
       
