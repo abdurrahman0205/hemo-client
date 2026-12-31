@@ -20,7 +20,7 @@ const DonationRequestsPage = () => {
   useEffect(() => {
     const loadRequests = async () => {
       try {
-        const data = await getData("http://localhost:5001/donation-request");
+        const data = await getData(`${process.env.BASE_API_URL}/donation-request`);
         setRequests(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error("Failed to fetch donation requests:", err);
